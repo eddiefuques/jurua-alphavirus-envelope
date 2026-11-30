@@ -24,6 +24,7 @@ data/
   alignments/   input alignments and sequence sets
   trees/        maximum likelihood trees with support values
   tables/       derived tables consumed and produced by the scripts
+  supplementary_tables/  the supplementary tables as submitted, S1-S8, each with its caption
   scan/         profile HMMs and extracted domain sets for the conservation scan
 ```
 
@@ -69,8 +70,9 @@ by the tools named in the Methods are not scripted here.
 ## Data files and what they correspond to
 
 Files in `data/tables/` are the inputs and outputs of the scripts, named for their
-contents. The numbered, captioned versions of the supplementary tables are published with
-the paper; they are not duplicated here.
+contents rather than by table number, so that renumbering during review does not strand
+them. The supplementary tables themselves are in `data/supplementary_tables/`, numbered as
+submitted and each carrying its caption in the first row.
 
 | file | contents | appears in the paper as |
 |---|---|---|
