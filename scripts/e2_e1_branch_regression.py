@@ -20,7 +20,8 @@ Requires hmmsearch, mafft and iqtree on PATH. Intermediate files are written to 
 Usage  : python scripts/e2_e1_branch_regression.py     (run from the repository root)
 Inputs : data/alignments/sp_dataset.fasta, data/scan/E1.hmm, data/scan/E2.hmm,
          data/trees/sp_tree_35taxa.treefile
-Outputs: data/tables/branch_lengths_35taxa.csv         one row per branch
+Outputs: data/tables/branch_lengths_35taxa.csv         one row per branch; internal branches
+                                                        are identified by the descendants column
          data/tables/bootstrap_jav_residual_200reps.csv  one row per replicate
 """
 import io, random, subprocess, os
@@ -87,8 +88,16 @@ def fit_branches(phy, pre):
 
 b1, b2 = fit_branches(f"{WORK}/concat.phy", f"{WORK}/main")
 keys = sorted(set(b1) & set(b2), key=lambda k: (len(k), sorted(k)))
-B = pd.DataFrame([{"taxa": "|".join(sorted(k)) if len(k) == 1 else f"clade_{len(k)}",
-                   "terminal": len(k) == 1, "E1": b1[k], "E2": b2[k]} for k in keys])
+rows, ci = [], 0
+for k in keys:                       # clade labels are unique; descendants identifies the branch
+    if len(k) == 1:
+        label = next(iter(k))
+    else:
+        ci += 1
+        label = f"clade_{ci:02d}"
+    rows.append({"taxa": label, "terminal": len(k) == 1,
+                 "descendants": "|".join(sorted(k)), "E1": b1[k], "E2": b2[k]})
+B = pd.DataFrame(rows)
 
 # ---------- 4. leave-one-out externally studentized residuals ----------
 def loo(df):
